@@ -1,0 +1,10 @@
+_workspace/
+.DS_Store
+*.log
+.env
+.env.*
+.idea/
+.vscode/
+node_modules/
+__pycache__/
+*.pyc
