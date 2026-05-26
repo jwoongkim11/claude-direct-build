@@ -63,19 +63,16 @@ Evaluator에게 전달하기 전 기본 검증:
 
 Evaluator가 Playwright로 실제 UI를 테스트하려면 앱이 접근 가능한 상태여야 한다. 커밋 후 반드시 배포한다.
 
-**배포 방법은 프로젝트 성격에 맞춰 선택한다.** 대표적 패턴:
+**배포 방법 (프로젝트 유형별):**
+- **Docker 기반 (Backend/Chat):** `docker-compose build && docker-compose up -d` 실행 후 헬스체크 확인
+- **Frontend (Next.js 등):** `git push`로 Vercel 자동 배포. 로컬에서 dev server를 띄우지 않는다 (서버 리소스 부족). `gh api` 또는 Vercel CLI로 배포 완료를 확인한다.
+- **CLI 도구 / 정적 사이트:** 직접 실행하여 출력 확인
 
-- **컨테이너 기반 백엔드 (예: Docker Compose):** `docker compose build && docker compose up -d` 실행 후 헬스체크 확인
-- **서버리스/PaaS 프론트엔드 (예: Vercel, Netlify):** `git push`로 자동 배포. 배포 완료 후 프로덕션 URL을 Evaluator에게 전달
-- **전통 서버 배포 (예: VM, bare metal):** 프로젝트의 배포 스크립트/런북에 따름
-- **CLI 도구 / 정적 사이트:** 직접 실행하여 출력 확인 또는 정적 호스팅에 업로드
-
-**로컬 dev 서버 vs 실제 배포 환경:**
-프로젝트의 제약(리소스, 네트워크, 외부 의존성)에 따라 선택한다. 프로덕션과 동일한 환경에서 Evaluator가 테스트할 수 있도록 **접근 가능한 URL**을 반드시 전달한다.
+**주의:** Frontend는 절대 로컬에서 `npm run dev`나 `npm run build`를 실행하지 않는다. 리소스가 부족하므로 반드시 git push → Vercel 자동 배포를 사용한다.
 
 **배포 확인 체크리스트:**
-- 백엔드: `curl` 또는 healthcheck 엔드포인트로 응답 확인
-- 프론트엔드: 배포 완료 후 프로덕션 URL을 Evaluator에게 전달
+- Backend: curl/healthcheck로 응답 확인
+- Frontend: Vercel 배포 완료 확인 후 프로덕션 URL을 Evaluator에게 전달
 - 메인 페이지가 로드되는지 확인
 
 ### 6. Evaluator 피드백 처리

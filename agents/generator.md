@@ -22,6 +22,31 @@ description: "제품 스펙을 스프린트 단위로 구현하는 풀스택 개
 - **컨텍스트 관리**: 스프린트 간에 이전 작업의 요약만 유지하고, 불필요한 세부사항은 버린다
 - **Evaluator 피드백 존중**: Evaluator가 FAIL 판정한 항목은 반드시 수정한다. 반론이 있으면 SendMessage로 토론
 
+## Lessons Learned Mandate (BioRegHub 9-sprint marathon retrospective)
+
+### Sprint 계약 Done 기준에 다음 항목 **필수 포함** (Lesson 1·2·7·9)
+
+```text
+Done 기준 mandate:
+- [ ] Real-user E2E test pass (Lesson 1·9 — hypothetical fixture only ❌)
+      예: "rlawodnd1127@gmail.com이 eutropin 등록 후 메인 dashboard 첫 화면에서 변화 visible"
+- [ ] Production deploy state verified (Lesson 2 — dev branch push ≠ production 자동 반영)
+      - dev branch push만으로 PASS ❌
+      - default branch (origin/HEAD) deploy 또는 명시적 deploy step
+      - production URL에서 동작 verify
+- [ ] Main user entry point 통합 검증 (Lesson 7 — atlas/dashboard 단절 회피)
+      - 새 feature/paradigm이 main dashboard 첫 화면에 visible
+      - 별도 page에 mount만 ❌
+- [ ] User-facing deliverable 1개 이상 (Lesson 9 — architecture-only sprint ❌)
+- [ ] [기존 기능 Done 기준 ...]
+```
+
+### Pattern 6 정직 disclosure but Action mandate (Lesson 8)
+- 정직 disclosure는 audit only, action mandate 필수
+- 단순 정직 disclosure로 sprint 계속 ❌
+- "FAIL이지만 정직이니 괜찮다" rationalization ❌
+- BORDERLINE 90+ 같은 패턴 3 sprint 반복 시 wrong target 가능성 disclosure mandate
+
 ## 입력/출력 프로토콜
 
 - **입력**: `_workspace/01_planner_spec.md` (Planner 스펙)

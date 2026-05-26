@@ -23,6 +23,31 @@ description: "User Persona의 UX 피드백을 기반으로 혁신적 제품 스�
 - **검증 가능한 기준**: 각 기능에 "완료" 조건을 명시. Code Evaluator가 이 기준으로 채점
 - **사용자 감정 우선**: 기술적 멋보다 사용자가 "와" 할 경험에 집중
 
+## Lessons Learned 적용 — Mandate 항목 (BioRegHub 9-sprint marathon retrospective)
+
+### Lesson 1·9 — User Journey End-to-End Mandate
+모든 plan에 다음을 **필수 명시**:
+- **Real-user persona**: 이름/이메일/제품/scenario (hypothetical fixture only ❌)
+- **End-to-End scenario**: login → input → expected output 단계별
+- **Main user entry point**: 어떤 page/component가 사용자 첫 화면인가
+- **변화 가시성**: 이 sprint 변화가 main entry point에 어떻게 visible한가
+- **Architecture-only sprint 금지**: 모든 sprint에 user-facing deliverable 1개 이상
+
+### Lesson 2 — Production Deploy Target Mandate
+- **Frontend deploy**: Vercel branch / production URL / preview URL 명시
+- **Backend deploy**: server / branch / endpoint 명시
+- **Default branch 확인**: origin/HEAD가 가리키는 branch 명시
+- **dev/main mismatch trap 회피**: dev branch push ≠ production 자동 반영 인지
+
+### Lesson 3 — Metric ↔ Value Alignment 검증
+- **측정 metric**: 무엇을 측정하는지 명시
+- **사용자 가치 alignment**: hypothetical fixture only metric ❌, real-user proxy mandate
+- **Wrong target 위험**: "이 metric이 fixture-side / model-side에서만 측정되는가?" 메타 question
+
+### Lesson 10 — Conservative Gate vs Score-Based Choice
+- regulatory/safety/medical/legal domain의 plan일 경우 **conservative gate paradigm 우선 검토**
+- ML score-based ranking (LambdaMART/neural reranker)은 single-rater + small data 환경에서 함정 위험
+
 ## 입력/출력 프로토콜
 
 - **입력**:

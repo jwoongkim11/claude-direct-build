@@ -44,8 +44,6 @@ PGE Orchestrator에서 User Persona 탐색 단계를 제거한 경량 버전. �
 | generator | 커스텀 (`generator`) | 스프린트 기반 구현 | building | 코드 + `02_generator_sprint{N}_*.md` |
 | evaluator | 커스텀 (`evaluator`) | 코드 품질 검증 (95+) | evaluation | `03_evaluator_sprint{N}_report.md` |
 
-> **모델:** 모든 스폰 에이전트는 `claude-opus-4-7[1m]` (Opus 4.7 · 1M 컨텍스트)를 사용한다. 리더(오케스트레이터)와 동일한 모델을 유지하여 기획·평가·구현 전 과정의 추론 품질을 일관되게 보장한다.
-
 ## 워크플로우
 
 ### Phase 0: 준비
@@ -71,6 +69,26 @@ PGE Orchestrator에서 User Persona 탐색 단계를 제거한 경량 버전. �
 - 영향 범위: [변경 대상 파일/모듈]
 - 기존 상태 요약: [현재 어떻게 동작하는지]
 - 핵심 변경 포인트: [무엇이 바뀌어야 하는지]
+
+## User Journey (MANDATE — Lesson 1·9 적용)
+- 대표 사용자: [이름/이메일/페르소나 — hypothetical fixture ❌, real-user 우선]
+- 사용자 입력 시나리오: [예: "rlawodnd1127@gmail.com 로그인 → eutropin 제품 등록"]
+- 사용자 기대 결과: [예: "메인 dashboard 첫 화면에서 내 제품 관련 정보 표시"]
+- End-to-End scenario: [login → input → output 단계별 명시]
+- Main user entry point: [어떤 page/component가 사용자 첫 화면인가]
+- 변화 가시성: [이 sprint 변화가 main entry point에 어떻게 visible한가]
+
+## Production Deploy Target (MANDATE — Lesson 2 적용)
+- Frontend deploy: [Vercel branch / production URL / preview URL]
+- Backend deploy: [server / branch / endpoint]
+- Default branch 상태: [origin/HEAD가 가리키는 branch 확인]
+- 9-sprint dev/main mismatch trap 회피: [push만 하면 자동 deploy 안 됨을 인지]
+
+## Metric ↔ Value Alignment 검증 (MANDATE — Lesson 3·9 적용)
+- 측정 metric: [예: P/R 0.7, NDCG, retention rate]
+- 사용자 가치와 alignment: [이 metric이 사용자가 느끼는 가치와 직접 연결되는가?]
+- Wrong target 위험: [hypothetical fixture only metric인가, real-user proxy인가?]
+- 대안 metric: [user journey 기반 measurement 가능 여부]
 ```
 
 ### Phase 1: 기획-검증 루프 (Planner + Plan Evaluator — 에이전트 팀)
@@ -84,7 +102,7 @@ TeamCreate(
     {
       name: "planner",
       agent_type: "planner",
-      model: "claude-opus-4-7[1m]",
+      model: "opus",
       mode: "bypassPermissions",
       prompt: "당신은 Planner입니다.
         
@@ -106,7 +124,7 @@ TeamCreate(
     {
       name: "plan-evaluator",
       agent_type: "plan-evaluator",
-      model: "claude-opus-4-7[1m]",
+      model: "opus",
       mode: "bypassPermissions",
       prompt: "당신은 Plan Evaluator입니다.
         
@@ -116,10 +134,22 @@ TeamCreate(
         2. _workspace/00_input/user_requirements.md와 _workspace/01_planner_spec.md를 비교 분석하라
            - 사용자 요구사항이 얼마나 깊이 있게 반영되었는지 평가
            - 단순 1:1 매핑이 아닌 근본적 재해석이 이루어졌는지 확인
-        3. plan-evaluation 스킬의 4대 기준으로 채점하라:
-           - 창의성 40% / 실현가능성 30% / UX개선도 20% / 기술적완성도 10%
+        3. plan-evaluation 스킬의 **5대 기준 (Lessons Learned 적용)**으로 채점하라:
+           - **창의성 25%** (40% → 25%, 단독 우선순위 ❌)
+           - **실현가능성 20%** (30% → 20%)
+           - **User Journey Alignment 30%** (NEW, 가장 critical — Lesson 1·9)
+           - **UX개선도 15%** (20% → 15%)
+           - **기술적완성도 10%** (유지)
+           - User Journey Alignment: real-user (이름/이메일/제품) end-to-end scenario에 가치 전달 여부
            - UX개선도: 사용자 요구사항의 핵심 페인포인트를 얼마나 근본적으로 해결하는가
-        4. 95점 이상만 PASS. 그 외 FAIL
+        4. **Wrong Target Detection (Lesson 3 적용)**:
+           - "이 metric이 사용자 가치와 alignment인가?" 메타 question
+           - hypothetical fixture only metric ❌ → real-user proxy mandate
+           - 같은 metric 3-sprint 정체 시 metric 자체 재검토 권고
+        5. **High-Capacity Ranker Trap 감지 (Lesson 6 적용)**:
+           - 26 query group 이하 + IAA 미측정 + taxonomy ambiguity > 50% 환경에서 GBDT/LambdaMART/neural reranker 시도 ❌
+           - conservative gate paradigm 우선 권고
+        6. 95점 이상만 PASS. 그 외 FAIL
         5. 결과를 _workspace/01_plan_evaluation.md에 저장하라
         6. Planner에게 SendMessage로 PASS/FAIL + 피드백을 보내라
         7. FAIL 시 구체적 개선 요구사항 + 창의성 부스트 힌트를 포함하라
@@ -168,33 +198,58 @@ TeamCreate(
     {
       name: "generator",
       agent_type: "generator",
-      model: "claude-opus-4-7[1m]",
+      model: "opus",
       mode: "bypassPermissions",
       prompt: "당신은 Generator입니다.
         1. _workspace/01_planner_spec.md를 읽고 스프린트 계약을 작성하라
            - 이 플랜은 95점 이상의 혁신적 플랜이다. 그 혁신성을 충실히 구현하라
+           - **Done 기준에 다음 mandate 항목 포함 (Lessons Learned 적용)**:
+             • Real-user E2E test pass (Lesson 1·9 — hypothetical fixture only ❌)
+             • Production deploy state verified (Lesson 2 — dev branch push ≠ production)
+             • Main user entry point 통합 검증 (Lesson 7 — atlas-v2/dashboard 단절 회피)
+             • User-facing deliverable 1개 이상 (Lesson 9 — architecture only sprint ❌)
         2. building 스킬의 방법론을 따라 스프린트를 실행하라
         3. 구현 완료 후 반드시 배포하라 (docker-compose, git push 등)
-        4. 배포 후 헬스체크로 접근 가능 여부를 확인하라
-        5. 배포 확인 후 Code Evaluator에게 SendMessage로 알려라 (배포 URL/포트 포함)
-        6. FAIL 피드백을 수신하면 버그를 수정하고 재배포 후 재평가를 요청하라
-        7. PASS(95+)를 받으면 다음 스프린트로 진행하라
+        4. **Production deploy state verify (Lesson 2)**:
+           - dev branch push만으로 production 자동 반영 ❌ 인지
+           - default branch (origin/HEAD)가 deploy target인지 확인
+           - 다른 branch에 push했다면 deploy step 명시
+        5. 배포 후 헬스체크로 접근 가능 여부를 확인하라
+        6. **Real-user user journey end-to-end 검증 (Lesson 1)**:
+           - 사용자 입력 (예: 'eutropin 등록') → output (메인 dashboard 표시) 단계별 verify
+           - main user entry point 첫 화면에서 변화 visible 여부 확인
+        7. 배포 확인 후 Code Evaluator에게 SendMessage로 알려라 (배포 URL/포트 + production deploy state 포함)
+        8. FAIL 피드백을 수신하면 버그를 수정하고 재배포 후 재평가를 요청하라
+        9. PASS(95+)를 받으면 다음 스프린트로 진행하라
         프로젝트 디렉토리: {project_dir}"
     },
     {
       name: "evaluator",
       agent_type: "evaluator",
-      model: "claude-opus-4-7[1m]",
+      model: "opus",
       mode: "bypassPermissions",
       prompt: "당신은 Code Evaluator입니다.
         1. Generator로부터 스프린트 완료 알림을 기다려라
-        2. evaluation 스킬의 4대 기준으로 채점하라
+        2. evaluation 스킬의 **5대 기준 (Lessons Learned 적용)**으로 채점하라:
+           - **기능성 25%** (40% → 25%, 단독 우선순위 ❌)
+           - **완성도 15%** (25% → 15%)
+           - **User-Facing Deliverable 30%** (NEW, 가장 critical — Lesson 1·9)
+           - **디자인 품질 15%** (20% → 15%)
+           - **독창성 15%** (유지)
+           - User-Facing Deliverable: real-user (이름/이메일/제품) end-to-end E2E test pass + main user entry point 통합 검증
            - 95점 이상만 PASS. 절대 기준을 낮추지 마라
            - 플랜의 혁신 포인트가 충실히 구현되었는지 반드시 확인하라
-        3. Playwright MCP로 실제 UI를 테스트하라 (가능한 경우)
-        4. 채점 결과를 _workspace/03_evaluator_sprint{N}_report.md에 저장하라
-        5. PASS/FAIL 판정과 함께 Generator에게 SendMessage로 피드백을 보내라
-        6. FAIL 시 구체적 버그 목록과 수정 제안을 포함하라
+        3. Playwright MCP로 실제 UI를 테스트하라 (mandate, 코드 리뷰만으로 PASS ❌)
+           - **Real-user user journey end-to-end 검증 (Lesson 1)**: login → input → expected output 단계별 verify
+           - **Main user entry point 변화 visible 여부 (Lesson 7)**: 사용자가 첫 화면에서 변화 확인 가능?
+           - **Production deploy state verify (Lesson 2)**: dev branch만 push인지, production deploy 됐는지 확인
+        4. **Pattern 6 Rationalization 감지 (Lesson 8 적용)**:
+           - 같은 패턴 (BORDERLINE 90+ but functional 정체) 3 sprint 반복 시 wrong target 가능성 명시
+           - 단순 정직 disclosure로 BORDERLINE PASS ❌
+           - rationalization (예: 'diagnostic foundation 가치') 감지 시 strict critique
+        5. 채점 결과를 _workspace/03_evaluator_sprint{N}_report.md에 저장하라
+        6. PASS/FAIL 판정과 함께 Generator에게 SendMessage로 피드백을 보내라
+        7. FAIL 시 구체적 버그 목록과 수정 제안을 포함하라
         프로젝트 디렉토리: {project_dir}"
     }
   ]
@@ -283,6 +338,37 @@ Generator ──SendMessage──→ Evaluator  ("버그 수정 및 재배포 �
 | 스프린트 요약 | Generator | `_workspace/02_generator_sprint{N}_summary.md` |
 | 코드 평가 리포트 | Code Evaluator | `_workspace/03_evaluator_sprint{N}_report.md` |
 | 실제 코드 | Generator | 프로젝트 디렉토리 |
+
+## Stagnation Escalation Protocol (Lessons Learned 적용 — Lesson 11·3)
+
+3-sprint 점수 정체 (±5p, metric 변화 marginal) 발생 시 **wrong target 가능성 강제 검토 mandate**:
+
+```text
+Trigger: 동일 metric에서 3 연속 sprint 점수 ±5p 정체
+
+Step 1: Wrong Target 검증 (Lesson 3)
+  - "이 metric이 사용자 가치와 alignment인가?"
+  - "이 metric이 fixture-side / model-side에서만 측정되는가?"
+  - "real-user value와 misaligned 가능성?"
+
+Step 2: 외부 자문 mandate (Lesson 11)
+  - 3-sprint 정체 + Pattern 6 disclosure만 반복 시 외부 전문가 자문 escalation
+  - "내부 팀이 못 본 paradigm shift 있는가?"
+  - 9-sprint marathon 함정 회피 (BioRegHub Sprint 19~22-F 사례 참조)
+
+Step 3: Paradigm Shift 검토 (Lesson 6·10)
+  - high-capacity ranker → conservative gate 가능성
+  - score-based → workflow-based 가능성
+  - hypothetical fixture → real-user E2E 가능성
+  - global state → jurisdiction-scoped state 가능성
+
+Step 4: Pattern 6 #19 정직 disclosure (Lesson 8)
+  - rationalization (예: 'diagnostic foundation 가치') 회피
+  - "이전 marathon이 wrong target이었다"는 정직 disclosure 가능
+  - "wrong target retrospective rationalization" self-justification 회피
+```
+
+**상세 lesson reference**: `LESSONS_LEARNED.md` (12 lessons + 5 critical mandate)
 
 ## 에러 핸들링
 
